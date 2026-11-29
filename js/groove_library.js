@@ -410,6 +410,22 @@ var GrooveLibrary = (function () {
 		{"author":"Cajon Basics","path":["Funk / Rock Lesson 2","Variation 2 - pending transcription"],"query":null}
 	];
 
+	// Mini Monster is transcribed on a sixteenth-note grid. Keep the original
+	// queries so seedMissing can also upgrade previously installed defaults.
+	DEFAULT_SEED.forEach(function (groove) {
+		if (groove.author !== "Mini Monster" || !groove.query) return;
+		groove.previousDynamicsQuery = groove.query;
+		groove.query = groove.query.replace("&Tempo=60&", "&Tempo=90&")
+			.replace(/&S=([^&]+)/, function (_, lane) {
+				var bars = decodeURIComponent(lane).split("|").map(function (bar) {
+					return bar.replace(/o/g, function (_, step) {
+						return step % 4 === 0 ? "O" : "g";
+					});
+				});
+				return "&S=" + encodeURIComponent(bars.join("|"));
+			});
+	});
+
 	function GrooveLibrary(backend) {
 		this.backend = backend;
 	}
@@ -456,6 +472,7 @@ var GrooveLibrary = (function () {
 			var current = node[key];
 			if (current === undefined || current === null ||
 				(g.previousQuery && current === g.previousQuery) ||
+				(g.previousDynamicsQuery && current === g.previousDynamicsQuery) ||
 				(g.previousPreviewQuery && current === g.previousPreviewQuery)) {
 				if (current !== g.query) {
 					node[key] = g.query;
